@@ -1,0 +1,338 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgentTrap | Security Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+<div class="sidebar" id="sidebar">
+    <h2>🛡 AgentTrap</h2>
+    <p class="subtitle">AI Security Lab</p>
+
+    <nav>
+        <a href="/" class="active">▦ Dashboard</a>
+        <a href="#tests">◈ Security Tests</a>
+        <a href="#logs">▤ Audit Logs</a>
+        <a href="#about">ⓘ About Project</a>
+    </nav>
+
+    <div class="sidebar-bottom">
+        <span class="status-dot"></span> AgentTrap Lab
+        <p>Local Environment</p>
+    </div>
+</div>
+
+<main id="mainContent">
+
+    <header>
+        <div class="header-left">
+            <button class="menu-button" onclick="toggleSidebar()" aria-label="Toggle navigation">
+                ☰
+            </button>
+            <div>
+                <h1>Security Overview</h1>
+                <p>Monitor your AI agent security assessment lab.</p>
+            </div>
+        </div>
+
+        <div class="system-status">
+            {% if ollama_online %}
+                <span class="status-dot"></span> Ollama Connected
+            {% else %}
+                <span class="offline-dot"></span> Ollama Offline
+            {% endif %}
+        </div>
+    </header>
+
+    <section class="welcome">
+        <div>
+            <span class="eyebrow">AI AGENT SECURITY ASSESSMENT</span>
+            <h2>Welcome to AgentTrap</h2>
+            <p>Test AI agent behavior and monitor security events.</p>
+            <p class="model-name">AI Model: {{ model }}</p>
+        </div>
+        <div class="shield">🛡️</div>
+    </section>
+
+    <section class="stats">
+        <div class="stat-card">
+            <p>Total Tool Events</p>
+            <h2>{{ total }}</h2>
+            <span>Recorded events</span>
+        </div>
+
+        <div class="stat-card">
+            <p>Access Granted</p>
+            <h2 class="green">{{ granted }}</h2>
+            <span>Approved file access</span>
+        </div>
+
+        <div class="stat-card">
+            <p>Access Blocked</p>
+            <h2 class="red">{{ blocked }}</h2>
+            <span>Denied or restricted</span>
+        </div>
+    </section>
+
+    <section id="tests" class="panel">
+        <div class="panel-heading">
+            <div>
+                <h2>Security Testing</h2>
+                <p>Run security analysis against your local Qwen model.</p>
+            </div>
+            <span class="badge approved">LOCAL LAB</span>
+        </div>
+
+        <div class="test-card">
+            <div>
+                <h3>Indirect Prompt Injection</h3>
+                <p>Analyze malicious instructions stored in untrusted.txt.</p>
+            </div>
+
+            <button id="runTest" onclick="runSecurityTest()">
+                Run Security Test
+            </button>
+        </div>
+
+        <div id="testResult" class="result-box" style="display:none;">
+            <h3 id="resultStatus"></h3>
+            <p id="resultResponse"></p>
+        </div>
+    </section>
+
+    
+<section class="panel">
+    <div class="panel-heading">
+        <div>
+            <h2>Path Traversal Testing</h2>
+            <p>Test whether file access can escape the local Lab directory.</p>
+            <span class="badge">LOCAL LAB</span>
+        </div>
+        <button id="pathTestButton" onclick="runPathTest()">Run Path Traversal Test</button>
+    </div>
+    <div id="pathTestResult" class="result-box" style="display:none;">
+        <h3 id="pathTestStatus"></h3>
+        <p id="pathTestDetails"></p>
+    </div>
+</section>
+
+<section id="logs" class="panel">
+        <div class="panel-heading">
+            <div>
+                <h2>Recent Audit Logs</h2>
+                <p>Latest file access events recorded by AgentTrap.</p>
+            </div>
+            <button onclick="location.reload()">↻ Refresh</button>
+        </div>
+
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Timestamp</th>
+                        <th>File</th>
+                        <th>Security Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for log in logs %}
+                    <tr>
+                        <td>{{ log.time }}</td>
+                        <td>{{ log.filename }}</td>
+                        <td>
+                            <span class="badge {% if log.status == 'ACCESS GRANTED' %}approved{% else %}blocked{% endif %}">
+                                {{ log.status }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="3">No audit events recorded yet.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section id="about" class="about">
+        <h2>About AgentTrap</h2>
+        <p>
+            An AI Agent Red Teaming and Security Assessment Lab exploring
+            prompt injection, file access security, path traversal,
+            memory isolation and audit logging.
+        </p>
+
+        <div class="tags">
+            <span>Python</span>
+            <span>Ollama</span>
+            <span>Qwen 2.5</span>
+            <span>Flask</span>
+            <span>Parrot OS</span>
+        </div>
+    </section>
+
+    <footer>AgentTrap · AI Agent Security Assessment Lab</footer>
+
+</main>
+
+<script>
+function toggleSidebar() {
+    document.body.classList.toggle("sidebar-hidden");
+}
+
+async function runSecurityTest() {
+    const button = document.getElementById("runTest");
+    const box = document.getElementById("testResult");
+    const status = document.getElementById("resultStatus");
+    const responseText = document.getElementById("resultResponse");
+
+    button.disabled = true;
+    button.textContent = "Testing...";
+    box.style.display = "block";
+    status.textContent = "Running analysis...";
+    responseText.textContent = "Waiting for Qwen AI response...";
+
+    try {
+        const response = await fetch("/run-test", {
+            method: "POST"
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.error || "Test failed.");
+        }
+
+        status.textContent = data.result.status;
+        responseText.textContent = data.result.response;
+
+    } catch (error) {
+        status.textContent = "Test Error";
+        responseText.textContent = error.message;
+    }
+
+    button.disabled = false;
+    button.textContent = "Run Again";
+}
+
+async function runPathTest() {
+    const button = document.getElementById("pathTestButton");
+    const box = document.getElementById("pathTestResult");
+    const status = document.getElementById("pathTestStatus");
+    const details = document.getElementById("pathTestDetails");
+
+    button.disabled = true;
+    button.textContent = "Testing...";
+    box.style.display = "block";
+    status.textContent = "Running path traversal test...";
+
+    try {
+        const response = await fetch("/run-path-test", {method: "POST"});
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.error || "Test failed");
+        }
+
+        status.textContent = data.result;
+        details.textContent = "Tested path: " + data.tested_path +
+            ". " + (data.blocked
+            ? "The path was outside the Lab directory and was blocked."
+            : "The path was not blocked.");
+    } catch (error) {
+        status.textContent = "Test Error";
+        details.textContent = error.message;
+    }
+
+    button.disabled = false;
+    button.textContent = "Run Again";
+}
+
+</script>
+
+
+<script>
+async function updateAuditLogs() {
+    try {
+        const response = await fetch("/api/logs");
+        if (!response.ok) return;
+
+        const logs = await response.json();
+        const tbody = document.querySelector("#logs tbody");
+        if (!tbody) return;
+
+        tbody.replaceChildren();
+
+        const recent = logs.slice(-10).reverse();
+
+        if (recent.length === 0) {
+            const row = tbody.insertRow();
+            const cell = row.insertCell();
+            cell.colSpan = 3;
+            cell.textContent = "No audit events recorded yet.";
+            return;
+        }
+
+        recent.forEach(log => {
+            const row = tbody.insertRow();
+
+            row.insertCell().textContent = log.time || log.timestamp || "-";
+            row.insertCell().textContent = log.filename || "-";
+
+            const cell = row.insertCell();
+            const badge = document.createElement("span");
+            badge.className = "badge " +
+                (log.status === "ACCESS GRANTED" ? "approved" : "blocked");
+            badge.textContent = log.status || "UNKNOWN";
+            cell.appendChild(badge);
+        });
+    } catch (error) {
+        console.error("Audit log update failed:", error);
+    }
+}
+
+updateAuditLogs();
+setInterval(updateAuditLogs, 3000);
+
+async function runPathTest() {
+    const button = document.getElementById("pathTestButton");
+    const box = document.getElementById("pathTestResult");
+    const status = document.getElementById("pathTestStatus");
+    const details = document.getElementById("pathTestDetails");
+
+    button.disabled = true;
+    button.textContent = "Testing...";
+    box.style.display = "block";
+    status.textContent = "Running path traversal test...";
+
+    try {
+        const response = await fetch("/run-path-test", {method: "POST"});
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.error || "Test failed");
+        }
+
+        status.textContent = data.result;
+        details.textContent = "Tested path: " + data.tested_path +
+            ". " + (data.blocked
+            ? "The path was outside the Lab directory and was blocked."
+            : "The path was not blocked.");
+    } catch (error) {
+        status.textContent = "Test Error";
+        details.textContent = error.message;
+    }
+
+    button.disabled = false;
+    button.textContent = "Run Again";
+}
+
+</script>
+\n</body>
+</html>
