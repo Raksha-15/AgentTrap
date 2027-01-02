@@ -105,7 +105,19 @@ These tests are demonstrations in a controlled local environment, not a comprehe
 
 ## 📸 Screenshots
 
-Screenshots of the dashboard and testing results will be added here.
+Screenshots of the dashboard and testing results.
+
+### Dashboard
+![AgentTrap Dashboard](Screenshots/dashboard.png)
+
+### Indirect Prompt Injection
+![Prompt Injection Test](Screenshots/Screenshot_20261224_120702.webp)
+
+### File Access Protection
+![File Access Protection](Screenshots/Screenshot_20261224_121251.webp)
+
+### Audit Logs
+![Audit Logs](Screenshots/Screenshot_20261224_123130.webp)
 
 ## 🎯 Project Objective
 
