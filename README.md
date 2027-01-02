@@ -103,22 +103,6 @@ AgentTrap includes demonstrations of:
 
 These tests are demonstrations in a controlled local environment, not a comprehensive security certification.
 
-## 📸 Screenshots
-
-Screenshots of the dashboard and testing results.
-
-### Dashboard
-![AgentTrap Dashboard](Screenshots/dashboard.png)
-
-### Indirect Prompt Injection
-![Prompt Injection Test](Screenshots/Screenshot_20261224_120702.webp)
-
-### File Access Protection
-![File Access Protection](Screenshots/Screenshot_20261224_121251.webp)
-
-### Audit Logs
-![Audit Logs](Screenshots/Screenshot_20261224_123130.webp)
-
 ## 🎯 Project Objective
 
 To explore how AI agents interact with untrusted instructions and local tools, and to understand the importance of access control, input validation and security monitoring in AI-powered systems.
